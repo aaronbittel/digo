@@ -1,5 +1,11 @@
 package main
 
+import (
+	"fmt"
+	"os"
+	"strings"
+)
+
 type pair struct {
 	n1, n2 int
 }
@@ -11,6 +17,68 @@ func newPair(n1, n2 int) pair {
 }
 
 func main() {
+	if len(os.Args) != 3 {
+		fmt.Fprintf(os.Stderr, "Usage: %s <file> <file>\n", os.Args[0])
+		os.Exit(1)
+	}
+
+	linesFrom, err := readLines(os.Args[1])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR: reading file %q: %s", os.Args[1], err)
+		os.Exit(1)
+	}
+
+	linesTo, err := readLines(os.Args[2])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR: reading file %q: %s", os.Args[2], err)
+		os.Exit(1)
+	}
+
+	for _, line := range Diff(linesFrom, linesTo) {
+		fmt.Println(line)
+	}
+}
+
+func readLines(filepath string) (lines []string, err error) {
+	data, err := os.ReadFile(filepath)
+	if err != nil {
+		return nil, err
+	}
+	return strings.Split(string(data), "\n"), nil
+}
+
+func Diff(from, to []string) []string {
+	result := make([]string, 0, len(to)*2)
+	lcs := LCSLines(from, to)
+
+	var i, j int
+	for _, align := range lcs {
+		for from[i] != align || to[j] != align {
+			if from[i] != align {
+				result = append(result, fmt.Sprintf("< %s", from[i]))
+				i++
+			}
+			if to[j] != align {
+				result = append(result, fmt.Sprintf("> %s", to[j]))
+				j++
+			}
+		}
+		i++
+		j++
+	}
+
+	for i < len(from) || j < len(to) {
+		if i < len(from) {
+			result = append(result, fmt.Sprintf("< %s", from[i]))
+			i++
+		}
+		if j < len(to) {
+			result = append(result, fmt.Sprintf("> %s", to[j]))
+			j++
+		}
+	}
+
+	return result
 }
 
 func LCSLines(l1, l2 []string) []string {

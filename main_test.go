@@ -129,6 +129,93 @@ func TestLCSLines(t *testing.T) {
 	}
 }
 
+func TestDiff(t *testing.T) {
+	testCases := []struct {
+		name           string
+		from, to, want []string
+	}{
+		{
+			name: "exact match",
+			from: []string{"aaa"},
+			to:   []string{"aaa"},
+			want: []string{},
+		},
+		{
+			name: "one line diff",
+			from: []string{"aaa"},
+			to:   []string{"aab"},
+			want: []string{"< aaa", "> aab"},
+		},
+		{
+			name: "line against empty line",
+			from: []string{"aaa"},
+			to:   []string{""},
+			want: []string{"< aaa", "> "},
+		},
+		{
+			name: "removing line",
+			from: []string{"aaa"},
+			to:   []string{},
+			want: []string{"< aaa"},
+		},
+		{
+			name: "adding line",
+			from: []string{},
+			to:   []string{"aaa"},
+			want: []string{"> aaa"},
+		},
+		{
+			name: "removing lines",
+			from: []string{"aaa", "aaa", "aab"},
+			to:   []string{},
+			want: []string{"< aaa", "< aaa", "< aab"},
+		},
+		{
+			name: "removing lines",
+			from: []string{},
+			to:   []string{"aaa", "aaa", "aab"},
+			want: []string{"> aaa", "> aaa", "> aab"},
+		},
+		{
+			name: "inserted line",
+			from: []string{"A", "B", "C"},
+			to:   []string{"A", "D", "B", "C"},
+			want: []string{"> D"},
+		},
+		{
+			name: "coding challenges example",
+			from: []string{
+				"Coding Challenges helps you become a better software engineer through that build real applications.",
+				"I share a weekly coding challenge aimed at helping software engineers level up their skills through deliberate practice.",
+				"I’ve used or am using these coding challenges as exercises to learn a new programming language or technology.",
+				"Each challenge will have you writing a full application or tool. Most of which will be based on real world tools and utilities.",
+			},
+			to: []string{
+				"Helping you become a better software engineer through coding challenges that build real applications.",
+				"I share a weekly coding challenge aimed at helping software engineers level up their skills through deliberate practice.",
+				"These are challenges that I’ve used or am using as exercises to learn a new programming language or technology.",
+				"Each challenge will have you writing a full application or tool. Most of which will be based on real world tools and utilities.",
+			},
+			want: []string{
+				"< Coding Challenges helps you become a better software engineer through that build real applications.",
+				"> Helping you become a better software engineer through coding challenges that build real applications.",
+				"< I’ve used or am using these coding challenges as exercises to learn a new programming language or technology.",
+				"> These are challenges that I’ve used or am using as exercises to learn a new programming language or technology.",
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(testName(tc.name), func(t *testing.T) {
+			got := Diff(tc.from, tc.to)
+			if !slices.Equal(got, tc.want) {
+				printDiff(t, got, tc.want)
+				t.Fail()
+			}
+		})
+	}
+}
+
 func testName(name string) string {
 	return strings.Join(strings.Fields(name), "-")
 }
