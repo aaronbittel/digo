@@ -6,45 +6,24 @@ import (
 	"strings"
 )
 
-type pair struct {
-	n1, n2 int
-}
-
-type cache map[pair]string
-
-func newPair(n1, n2 int) pair {
-	return pair{n1: n1, n2: n2}
-}
-
 func main() {
 	if len(os.Args) != 3 {
-		fmt.Fprintf(os.Stderr, "Usage: %s <file> <file>\n", os.Args[0])
-		os.Exit(1)
+		exit("Usage: %s <file> <file>\n", os.Args[0])
 	}
 
 	linesFrom, err := readLines(os.Args[1])
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "ERROR: reading file %q: %s", os.Args[1], err)
-		os.Exit(1)
+		exit("ERROR: reading file %q: %s", os.Args[1], err)
 	}
 
 	linesTo, err := readLines(os.Args[2])
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "ERROR: reading file %q: %s", os.Args[2], err)
-		os.Exit(1)
+		exit("ERROR: reading file %q: %s", os.Args[2], err)
 	}
 
 	for _, line := range Diff(linesFrom, linesTo) {
 		fmt.Println(line)
 	}
-}
-
-func readLines(filepath string) (lines []string, err error) {
-	data, err := os.ReadFile(filepath)
-	if err != nil {
-		return nil, err
-	}
-	return strings.Split(string(data), "\n"), nil
 }
 
 func Diff(from, to []string) []string {
@@ -106,6 +85,16 @@ func LCS(s1, s2 string) string {
 	return lcsImpl(s1, s2, len(s1), len(s2), make(cache))
 }
 
+type pair struct {
+	n1, n2 int
+}
+
+type cache map[pair]string
+
+func newPair(n1, n2 int) pair {
+	return pair{n1: n1, n2: n2}
+}
+
 func lcsImpl(s1, s2 string, n1, n2 int, cache cache) string {
 	p := newPair(n1, n2)
 	if v, ok := cache[p]; ok {
@@ -132,4 +121,17 @@ func lcsImpl(s1, s2 string, n1, n2 int, cache cache) string {
 
 	cache[p] = lcs2
 	return cache[p]
+}
+
+func readLines(filepath string) (lines []string, err error) {
+	data, err := os.ReadFile(filepath)
+	if err != nil {
+		return nil, err
+	}
+	return strings.Split(string(data), "\n"), nil
+}
+
+func exit(format string, a ...any) {
+	fmt.Fprintf(os.Stderr, format, a...)
+	os.Exit(1)
 }
