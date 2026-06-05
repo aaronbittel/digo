@@ -1,9 +1,5 @@
 package main
 
-import (
-	"fmt"
-)
-
 type pair struct {
 	n1, n2 int
 }
@@ -15,12 +11,31 @@ func newPair(n1, n2 int) pair {
 }
 
 func main() {
-	fmt.Println(LCS("This is a test which contains:", "this is the lcs"))
-	fmt.Println(LCS("hlo", "helo"))
 }
 
-func LCS(a, b string) string {
-	return lcsImpl(a, b, len(a), len(b), make(cache))
+func LCSLines(l1, l2 []string) []string {
+	result := []string{}
+
+	if len(l1) == 0 || len(l2) == 0 {
+		return result
+	}
+
+	if l1[0] == l2[0] {
+		result = append(result, l1[0])
+		return append(result, LCSLines(l1[1:], l2[1:])...)
+	}
+
+	res1 := LCSLines(l1[1:], l2)
+	res2 := LCSLines(l1, l2[1:])
+
+	if len(res1) > len(res2) {
+		return res1
+	}
+	return res2
+}
+
+func LCS(s1, s2 string) string {
+	return lcsImpl(s1, s2, len(s1), len(s2), make(cache))
 }
 
 func lcsImpl(s1, s2 string, n1, n2 int, cache cache) string {
